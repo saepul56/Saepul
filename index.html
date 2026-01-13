@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender Interaktif</title>
+    <style>
+        /* CSS: Mengatur Tampilan */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+
+        .calendar {
+            width: 350px;
+            background: #fff;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .calendar-header {
+            background: #27ae60;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calendar-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-nav:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .weekdays {
+            display: flex;
+            background: #f9f9f9;
+            margin: 0;
+            padding: 10px 0;
+            list-style: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        .weekdays li {
+            width: 14.28%;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .days {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 10px;
+            list-style: none;
+            margin: 0;
+        }
+
+        .days li {
+            width: 14.28%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .days li:hover:not(.empty) {
+            background: #e8f5e9;
+        }
+
+        .days li.today {
+            background: #27ae60;
+            color: white;
+            font-weight: bold;
+        }
+
+        .days li.empty {
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calendar">
+    <div class="calendar-header">
+        <button class="btn-nav" onclick="changeMonth(-1)">&#10094;</button>
+        <h2 id="monthDisplay"></h2>
+        <button class="btn-nav" onclick="changeMonth(1)">&#10095;</button>
+    </div>
+    <ul class="weekdays">
+        <li>Min</li><li>Sen</li><li>Sel</li><li>Rab</li><li>Kam</li><li>Jum</li><li>Sab</li>
+    </ul>
+    <ul class="days" id="daysContainer"></ul>
+</div>
+
+<script>
+    // JS: Logika Kalender
+    let date = new Date();
+
+    function renderCalendar() {
+        const monthDisplay = document.getElementById("monthDisplay");
+        const daysContainer = document.getElementById("daysContainer");
+        
+        daysContainer.innerHTML = ""; // Bersihkan kontainer
+
+        const currentMonth = date.getMonth();
+        const currentYear = date.getFullYear();
+
+        const months = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
+        monthDisplay.innerHTML = `${months[currentMonth]} ${currentYear}`;
+
+        // Cari hari pertama bulan ini (0 = Minggu, 1 = Senin, dst)
+        const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+        
+        // Cari jumlah hari dalam bulan ini
+        const lastDay = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        // Hari ini (untuk highlight)
+        const today = new Date();
+
+        // Tambahkan slot kosong untuk awal bulan
+        for (let x = firstDayIndex; x > 0; x--) {
+            const li = document.createElement("li");
+            li.classList.add("empty");
+            daysContainer.appendChild(li);
+        }
+
+        // Tambahkan tanggal
+        for (let i = 1; i <= lastDay; i++) {
+            const li = document.createElement("li");
+            li.innerText = i;
+
+            // Cek jika ini adalah hari ini
+            if (i === today.getDate() && 
+                currentMonth === today.getMonth() && 
+                currentYear === today.getFullYear()) {
+                li.classList.add("today");
+            }
+
+            daysContainer.appendChild(li);
+        }
+    }
+
+    function changeMonth(direction) {
+        date.setMonth(date.getMonth() + direction);
+        renderCalendar();
+    }
+
+    // Jalankan saat pertama kali dibuka
+    renderCalendar();
+</script>
+
+</body>
+</html>
